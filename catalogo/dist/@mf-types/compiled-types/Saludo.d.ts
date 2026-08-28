@@ -1,2 +1,6 @@
 import React from 'react';
-export default function Saludo(): React.JSX.Element;
+interface SaludoProps {
+    nombre?: string;
+}
+export default function Saludo({ nombre }: SaludoProps): React.JSX.Element;
+export {};

@@ -1,10 +1,10 @@
 {
   "latestErrorEvent": {
     "code": "TYPE-001",
-    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/usr/local/bin/node /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/typescript/bin/tsc --project /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/.federation/tsconfig.8b982a4ff5863b946073295efda5739f.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
+    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/usr/local/bin/node /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/typescript/bin/tsc --project /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/.federation/tsconfig.8db4219ab711afe1ec38a4fca6dd2bc1.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
     "args": {
-      "cmd": "/usr/local/bin/node /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/typescript/bin/tsc --project /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/.federation/tsconfig.8b982a4ff5863b946073295efda5739f.json"
+      "cmd": "/usr/local/bin/node /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/typescript/bin/tsc --project /Users/davidmorales/Desktop/taller-module-federation/catalogo/node_modules/.federation/tsconfig.8db4219ab711afe1ec38a4fca6dd2bc1.json"
     },
-    "timestamp": 1787883689311
+    "timestamp": 1787883970449
   }
 }

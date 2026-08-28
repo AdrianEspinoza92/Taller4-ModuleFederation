@@ -1,6 +1,11 @@
 // catalogo/src/Saludo.tsx
 import React from 'react';
-export default function Saludo() {
+
+interface SaludoProps {
+    nombre?: string;
+}
+
+export default function Saludo({ nombre = 'Mundo' }: SaludoProps) {
     return (
         <div
             style={{
@@ -10,7 +15,7 @@ export default function Saludo() {
                 fontFamily: 'sans-serif',
             }}
         >
-            <h2>¡Esta línea cambió sin tocar el shell!</h2>
+            <h2>¡Hola, {nombre}!</h2>
             <p>Este componente vive en un proyecto completamente aparte.</p>
         </div>
     );

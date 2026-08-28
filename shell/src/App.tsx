@@ -9,7 +9,7 @@ function App() {
       <h1>Shell — aplicación anfitriona</h1>
       <p>Todo lo de abajo lo trae el equipo de "catalogo" en vivo:</p>
       <Suspense fallback={<p>Cargando módulo remoto…</p>}>
-        <Saludo />
+        <Saludo nombre="David" />
       </Suspense>
     </div>
   );
