@@ -1,0 +1,908 @@
+% ---------------------------------------------------------------
+% Informe de Taller Practico - Module Federation 2.0
+% Compilar con: pdflatex informe.tex  (dos veces)
+% ---------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=teal,
+  citecolor=black,
+  pdftitle={Informe - Module Federation 2.0},
+  pdfauthor={Espinoza, Morales, Arboleda, Uyaguari}
+}
+
+% ----------------------- Estilo de codigo -----------------------
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codeframe}{RGB}{222,226,230}
+\definecolor{codekey}{RGB}{0,92,197}
+\definecolor{codestr}{RGB}{3,47,98}
+\definecolor{codecom}{RGB}{106,115,125}
+\definecolor{acento}{RGB}{0,184,169}
+
+\lstdefinestyle{base}{
+  backgroundcolor=\color{codebg},
+  rulecolor=\color{codeframe},
+  frame=single,
+  framesep=6pt,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekey}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  numbers=left,
+  numberstyle=\tiny\color{codecom},
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {¡}{{!`}}1 {¿}{{?`}}1 {—}{{---}}1 {…}{{\ldots}}1
+    {➜}{{$\rightarrow$}}1 {→}{{$\rightarrow$}}1
+}
+\lstset{style=base}
+\renewcommand{\lstlistingname}{Código}
+
+\lstdefinelanguage{TypeScriptJSX}{
+  keywords={import, from, export, default, const, let, var, function, return, interface, if, else, async, await, new, type, as},
+  keywordstyle=\color{codekey}\bfseries,
+  ndkeywords={React, Suspense, lazy, true, false, null, undefined},
+  ndkeywordstyle=\color{acento}\bfseries,
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+\lstdefinestyle{shellcmd}{
+  style=base,
+  language=bash,
+  numbers=none,
+  keywordstyle=\color{codekey}\bfseries
+}
+
+\lstdefinestyle{consola}{
+  style=base,
+  numbers=none,
+  basicstyle=\ttfamily\scriptsize
+}
+
+% ----------------------- Encabezados ----------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small Module Federation 2.0 · Taller práctico}
+\fancyhead[R]{\small Aplicaciones Empresariales}
+\fancyfoot[C]{\small\thepage}
+
+\captionsetup[figure]{font=small,labelfont=bf}
+\captionsetup[table]{font=small,labelfont=bf}
+
+\begin{document}
+
+% ========================= PORTADA ==============================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Large\scshape Universidad Politécnica Salesiana\par}
+\vspace{0.3cm}
+{\large Maestría en Software\par}
+{\large Desarrollo de Aplicaciones Empresariales\par}
+
+\vspace{2.5cm}
+{\color{acento}\rule{\textwidth}{2pt}}
+\vspace{0.8cm}
+
+{\Huge\bfseries Module Federation 2.0\\[0.3cm] en la práctica\par}
+\vspace{0.6cm}
+{\large Construcción de un sistema de microfrontends con dos\\ aplicaciones independientes conectadas en tiempo de ejecución\par}
+
+\vspace{0.8cm}
+{\color{acento}\rule{\textwidth}{2pt}}
+
+\vspace{2cm}
+{\large\bfseries Integrantes del grupo\par}
+\vspace{0.4cm}
+{\large
+Adrian Espinoza\\[0.15cm]
+David Morales\\[0.15cm]
+Isaac Arboleda\\[0.15cm]
+Sebastián Uyaguari\par}
+
+\vspace{1.5cm}
+{\large\bfseries Docente\par}
+\vspace{0.2cm}
+{\large Christian Merchán Millán\par}
+
+\vfill
+
+\begin{tabular}{ll}
+\textbf{Repositorio:} & \url{https://github.com/AdrianEspinoza92/Taller4-ModuleFederation} \\
+\textbf{Fecha:} & \today \\
+\end{tabular}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ========================= 1. INTRO =============================
+\section{Introducción}
+
+Module Federation es una arquitectura que permite que una aplicación web cargue
+código de otra aplicación \textbf{en tiempo de ejecución}, sin necesidad de
+publicar paquetes NPM ni de recompilar la aplicación consumidora. Es la base
+técnica sobre la que se construyen los \emph{microfrontends}: equipos distintos
+desarrollan, versionan y despliegan partes de una misma interfaz de forma
+totalmente independiente.
+
+En este taller se construyó, desde cero, un sistema mínimo pero completo formado
+por dos aplicaciones React independientes:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{catalogo} — aplicación \emph{provider} (proveedora / remote).
+        Expone un componente llamado \texttt{Saludo}.
+  \item \textbf{shell} — aplicación \emph{consumer} (consumidora / host).
+        Es la aplicación principal que el usuario visita y que incorpora el
+        componente remoto en tiempo de ejecución.
+\end{itemize}
+
+Cada aplicación tiene su propio \texttt{package.json}, su propio servidor de
+desarrollo y su propio ciclo de compilación; la única relación entre ambas es un
+manifiesto publicado por HTTP.
+
+\subsection{Objetivos alcanzados}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item Instalar y verificar las herramientas necesarias (Node.js, npm, editor).
+  \item Crear dos aplicaciones independientes con el CLI oficial
+        \texttt{create-module-federation}.
+  \item Exponer un componente desde \texttt{catalogo} y consumirlo desde
+        \texttt{shell} sin publicar paquetes NPM.
+  \item Comprobar en vivo el beneficio central de Module Federation: cambiar el
+        remote y ver el cambio reflejado en el host sin recompilarlo ni
+        reiniciarlo.
+  \item Reconocer las configuraciones que requieren cuidado especial de
+        seguridad antes de llevar esta arquitectura a producción.
+  \item Resolver el reto adicional de pasar una \emph{prop} desde el shell hacia
+        el componente remoto.
+\end{enumerate}
+
+\subsection{Repositorio del proyecto}
+
+El código completo del taller se encuentra publicado en:
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering\ttfamily
+\url{https://github.com/AdrianEspinoza92/Taller4-ModuleFederation}}}
+\end{center}
+
+\noindent El repositorio contiene las dos aplicaciones en carpetas hermanas:
+
+\begin{lstlisting}[style=shellcmd]
+Taller4-ModuleFederation/
+|-- catalogo/          # provider (remote) - puerto 3001
+|   |-- module-federation.config.ts
+|   |-- rsbuild.config.ts
+|   `-- src/
+|       |-- App.tsx
+|       `-- Saludo.tsx          <- componente expuesto
+|-- shell/             # consumer (host) - puerto 3000
+|   |-- module-federation.config.ts
+|   |-- rsbuild.config.ts
+|   `-- src/
+|       |-- App.tsx             <- consume catalogo/Saludo
+|       `-- bootstrap.tsx
+`-- informe/
+\end{lstlisting}
+
+% ========================= 2. ENTORNO ===========================
+\section{Parte 0 · Instalación y verificación de herramientas}
+
+Antes de iniciar se verificó que el equipo contara con Node.js 20 o superior,
+requisito mínimo de Module Federation 2.0. La verificación se realizó desde la
+terminal:
+
+\begin{lstlisting}[style=shellcmd,caption={Verificación de la instalación de Node.js y npm}]
+$ node -v
+v25.8.1
+
+$ npm -v
+11.11.0
+\end{lstlisting}
+
+\noindent Ambas versiones cumplen el requisito (Node $\geq$ 20). Como editor de
+código se utilizó un IDE con soporte nativo de TypeScript/JSX, y se creó la
+carpeta contenedora del taller donde viven las dos aplicaciones.
+
+% ========================= 3. CATALOGO ==========================
+\section{Parte 1 · Creación de la aplicación proveedora (\texttt{catalogo})}
+
+Se utilizó el generador oficial del proyecto, ejecutado directamente con
+\texttt{npx} (no requiere instalación previa):
+
+\begin{lstlisting}[style=shellcmd,caption={Generación del proyecto proveedor}]
+npm create module-federation@latest
+\end{lstlisting}
+
+\noindent Las respuestas dadas al asistente del CLI fueron:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.85\textwidth}{lX}
+\toprule
+\textbf{Pregunta del CLI} & \textbf{Respuesta} \\
+\midrule
+Module Federation name & \texttt{catalogo} \\
+Type of project & \texttt{Application} \\
+Template & \texttt{Rsbuild} \\
+Role of project & \texttt{Provider} \\
+\bottomrule
+\end{tabularx}
+\caption{Respuestas al generador para la aplicación proveedora}
+\end{table}
+
+\noindent Rsbuild es la herramienta de \emph{build} recomendada por el propio
+equipo de Module Federation 2.0 por su velocidad; el rol \texttt{Provider}
+indica que este proyecto va a exponer código, no a consumirlo.
+
+Luego se instalaron las dependencias y se levantó el servidor de desarrollo:
+
+\begin{lstlisting}[style=shellcmd,caption={Instalación y arranque de catalogo}]
+cd catalogo
+npm install
+npm run dev
+\end{lstlisting}
+
+\noindent Dado que el puerto 3000 sería utilizado por el shell, se fijó
+explícitamente el puerto \textbf{3001} para \texttt{catalogo} en su
+\texttt{rsbuild.config.ts}:
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={\texttt{catalogo/rsbuild.config.ts}}]
+import { defineConfig } from '@rsbuild/core';
+import { pluginReact } from '@rsbuild/plugin-react';
+import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
+import moduleFederationConfig from './module-federation.config';
+
+export default defineConfig({
+  plugins: [pluginReact(), pluginModuleFederation(moduleFederationConfig)],
+  server: {
+    port: 3001,
+  },
+});
+\end{lstlisting}
+
+\noindent La terminal confirmó el arranque correcto del servidor:
+
+\begin{lstlisting}[style=consola,caption={Salida de la terminal de catalogo}]
+  Rsbuild v2.1.4
+
+  ➜  Local:    http://localhost:3001/
+  ➜  Network:  use --host to expose
+
+start   build started...
+ready   built in 0.58s
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/01-catalogo.png}
+\caption{Aplicación proveedora \texttt{catalogo} ejecutándose de forma
+autónoma en \texttt{http://localhost:3001}. Es una aplicación React completa e
+independiente, con su propia página de bienvenida generada por el CLI.}
+\label{fig:catalogo}
+\end{figure}
+
+% ========================= 4. GENERADO ==========================
+\section{Parte 2 · Análisis de la estructura generada}
+
+El archivo \texttt{module-federation.config.ts}, ubicado en la raíz de cada
+proyecto, es el corazón de Module Federation: es allí donde se declara
+\textbf{qué expone} o \textbf{qué consume} cada aplicación. En esta etapa el
+archivo se revisó sin modificarlo, para entender su rol antes de agregar el
+componente propio en la sección \texttt{exposes}.
+
+% ========================= 5. COMPONENTE ========================
+\section{Parte 3 · Creación y exposición del componente compartido}
+
+\subsection{Paso 3 · El componente \texttt{Saludo}}
+
+Dentro de \texttt{catalogo/src} se creó el archivo \texttt{Saludo.tsx}. El
+componente es deliberadamente simple, para que quede claro qué está ocurriendo
+cuando aparezca dentro de la otra aplicación. Además, ya incorpora la
+\emph{prop} \texttt{nombre} correspondiente al reto adicional descrito en la
+sección \ref{sec:reto}.
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={\texttt{catalogo/src/Saludo.tsx}}]
+// catalogo/src/Saludo.tsx
+import React from 'react';
+
+interface SaludoProps {
+    nombre?: string;
+}
+
+export default function Saludo({ nombre = 'Mundo' }: SaludoProps) {
+    return (
+        <div
+            style={{
+                padding: '16px',
+                border: '2px solid #00B8A9',
+                borderRadius: '8px',
+                fontFamily: 'sans-serif',
+            }}
+        >
+            <h2>¡Hola, {nombre}!</h2>
+            <p>Este componente vive en un proyecto completamente aparte.</p>
+        </div>
+    );
+}
+\end{lstlisting}
+
+\noindent \textbf{Explicación:}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{import React from 'react'}: necesario para que el archivo pueda
+        describir HTML dentro de JavaScript (JSX).
+  \item \texttt{export default function Saludo()}: es un componente de React
+        normal y corriente. Hasta aquí no hay nada relacionado con Module
+        Federation: es código React estándar.
+  \item El \texttt{style} en línea es únicamente decorativo (borde verde-azulado)
+        y sirve para reconocer visualmente el componente cuando aparezca dentro
+        de la aplicación anfitriona.
+  \item La interfaz \texttt{SaludoProps} con \texttt{nombre?} y su valor por
+        defecto \texttt{'Mundo'} permiten que el componente funcione tanto
+        aislado como recibiendo datos desde el host.
+\end{itemize}
+
+\subsection{Paso 4 · Exponerlo a través de Module Federation}
+
+Se editó \texttt{module-federation.config.ts} de \texttt{catalogo} para publicar
+el componente:
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={\texttt{catalogo/module-federation.config.ts}}]
+// catalogo/module-federation.config.ts
+import { createModuleFederationConfig } from '@module-federation/rsbuild-plugin';
+
+export default createModuleFederationConfig({
+  name: 'catalogo',
+  exposes: {
+    './Saludo': './src/Saludo',
+  },
+  shared: {
+    react: { singleton: true },
+    'react-dom': { singleton: true },
+  },
+});
+\end{lstlisting}
+
+\noindent \textbf{Explicación de cada campo:}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{name}: identificador único de esta aplicación dentro del sistema
+        federado. Otras aplicaciones la referenciarán como \texttt{catalogo}.
+  \item \texttt{exposes}: el mapa de \emph{qué se comparte y bajo qué nombre
+        público}. Aquí se declara que el archivo \texttt{./src/Saludo} estará
+        disponible para otros bajo el identificador \texttt{catalogo/Saludo}.
+  \item \texttt{shared}: las dependencias que no se quieren duplicar. Al marcar
+        \texttt{react} y \texttt{react-dom} como \texttt{singleton: true} se
+        garantiza que exista una sola copia de React en la aplicación final,
+        sin importar cuántos microfrontends se combinen.
+\end{itemize}
+
+\begin{quote}
+\textbf{Por qué \texttt{singleton: true} importa para producción.} Si dos
+microfrontends cargan versiones distintas de React sin declarar
+\texttt{singleton}, es posible terminar con dos copias de React ejecutándose a
+la vez en la misma página. Esto no siempre falla de forma ruidosa: a veces
+produce bugs sutiles (hooks que no funcionan, estados que no se actualizan) muy
+difíciles de diagnosticar en producción. Declarar \texttt{shared} con
+\texttt{singleton} desde el primer día evita esta clase de errores.
+\end{quote}
+
+\subsection{El manifiesto generado}
+
+Al guardar la configuración, Rsbuild recompiló y publicó automáticamente el
+manifiesto en \texttt{http://localhost:3001/mf-manifest.json}. Este archivo es
+el contrato público del remote: describe qué expone, qué dependencias comparte y
+dónde encontrar cada recurso.
+
+\begin{lstlisting}[style=consola,caption={Extracto del manifiesto publicado por catalogo}]
+{
+  "id": "catalogo",
+  "name": "catalogo",
+  "metaData": {
+    "remoteEntry": { "name": "static/js/catalogo.js", "type": "global" },
+    "globalName": "catalogo",
+    "pluginVersion": "2.9.0",
+    "publicPath": "http://localhost:3001/"
+  },
+  "shared": [
+    { "id": "catalogo:react",     "name": "react",
+      "version": "19.2.8", "singleton": true, "requiredVersion": "^19.2.8" },
+    { "id": "catalogo:react-dom", "name": "react-dom",
+      "version": "19.2.8", "singleton": true, "requiredVersion": "^19.2.8" }
+  ],
+  "remotes": [],
+  "exposes": [
+    { "id": "catalogo:Saludo", "name": "Saludo", "path": "./Saludo",
+      "assets": { "js": { "sync": [
+        "static/js/async/__federation_expose_Saludo.js" ] } } }
+  ]
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{img/03-mf-manifest.png}
+\caption{Manifiesto \texttt{mf-manifest.json} publicado por \texttt{catalogo}.
+Se aprecian el \texttt{remoteEntry}, el \texttt{publicPath}
+(\texttt{http://localhost:3001/}), las dependencias compartidas
+(\texttt{react} y \texttt{react-dom} con \texttt{singleton: true} y
+\texttt{requiredVersion} \texttt{\^{}19.2.8}) y la sección \texttt{exposes} con
+el módulo \texttt{catalogo:Saludo}.}
+\label{fig:manifest}
+\end{figure}
+
+% ========================= 6. SHELL =============================
+\section{Parte 4 · Creación de la aplicación anfitriona (\texttt{shell})}
+
+Manteniendo activo el servidor de \texttt{catalogo}, se abrió una segunda
+terminal y se generó la aplicación consumidora con el mismo CLI:
+
+\begin{lstlisting}[style=shellcmd,caption={Generación del proyecto anfitrión}]
+npm create module-federation@latest
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.85\textwidth}{lX}
+\toprule
+\textbf{Pregunta del CLI} & \textbf{Respuesta} \\
+\midrule
+Module Federation name & \texttt{shell} \\
+Type of project & \texttt{Application} \\
+Template & \texttt{Rsbuild} \\
+Role of project & \texttt{Consumer} \\
+\bottomrule
+\end{tabularx}
+\caption{Respuestas al generador para la aplicación anfitriona}
+\end{table}
+
+\begin{lstlisting}[style=shellcmd,caption={Instalación y arranque del shell}]
+cd shell
+npm install
+npm run dev
+\end{lstlisting}
+
+\noindent El shell quedó sirviendo en el puerto \textbf{3000}, distinto al de
+\texttt{catalogo}:
+
+\begin{lstlisting}[style=consola,caption={Salida de la terminal del shell}]
+  Rsbuild v2.1.4
+
+  ➜  Local:    http://localhost:3000/
+  ➜  Network:  use --host to expose
+
+start   build started...
+[ Module Federation DTS ] Federated types extraction completed
+ready   built in 0.26s
+\end{lstlisting}
+
+% ========================= 7. CONEXION ==========================
+\section{Parte 5 · Conexión del shell con catalogo}
+
+Por defecto, el proyecto \texttt{Consumer} generado por el CLI viene configurado
+para consumir un ejemplo publicado en internet, no el proyecto local. Se editó
+\texttt{shell/module-federation.config.ts} para apuntarlo al \texttt{catalogo}
+propio:
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={\texttt{shell/module-federation.config.ts}}]
+// shell/module-federation.config.ts
+import { createModuleFederationConfig } from '@module-federation/rsbuild-plugin';
+
+export default createModuleFederationConfig({
+  name: 'shell',
+  remotes: {
+    catalogo: 'catalogo@http://localhost:3001/mf-manifest.json',
+  },
+  shared: {
+    react: { singleton: true },
+    'react-dom': { singleton: true },
+  },
+});
+\end{lstlisting}
+
+\noindent \textbf{Explicación del campo \texttt{remotes}:}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{catalogo} (la clave) es el \emph{alias local} que se usará en el
+        código para referirse a esa aplicación remota. Podría llamarse distinto
+        al \texttt{name} real del remote, aunque aquí coinciden por claridad.
+  \item El valor \texttt{'catalogo@http://localhost:3001/mf-manifest.json'}
+        tiene tres partes: el nombre real del remote (\texttt{catalogo}), un
+        \texttt{@} como separador, y la URL de su manifiesto, es decir el
+        archivo que describe qué expone y qué dependencias comparte.
+  \item Se utilizó el puerto \textbf{3001} porque es el que realmente ocupa
+        \texttt{catalogo} en este proyecto (ver \texttt{rsbuild.config.ts}).
+\end{itemize}
+
+\begin{quote}
+\textbf{Advertencia de seguridad.} Este es exactamente el tipo de valor que en
+un ambiente productivo \textbf{nunca} debe quedar escrito a mano en el código.
+En la sección \ref{sec:seguridad} se detalla cómo manejarlo correctamente con
+variables de entorno.
+\end{quote}
+
+% ========================= 8. CONSUMO ===========================
+\section{Parte 6 · Consumo del componente remoto}
+
+Se localizó \texttt{shell/src/App.tsx}, el componente principal donde se arma la
+página, y se reemplazó su contenido para importar y renderizar el componente
+remoto:
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={\texttt{shell/src/App.tsx}}]
+// shell/src/App.tsx
+import { lazy, Suspense } from 'react';
+
+// 'catalogo/Saludo' = alias del remote + modulo expuesto
+// (definidos en module-federation.config.ts)
+const Saludo = lazy(() => import('catalogo/Saludo'));
+
+function App() {
+  return (
+    <div style={{ padding: '24px', fontFamily: 'sans-serif' }}>
+      <h1>Shell — aplicación anfitriona</h1>
+      <p>Todo lo de abajo lo trae el equipo de "catalogo" en vivo:</p>
+      <Suspense fallback={<p>Cargando módulo remoto…</p>}>
+        <Saludo nombre="David" />
+      </Suspense>
+    </div>
+  );
+}
+
+export default App;
+\end{lstlisting}
+
+\noindent \textbf{Explicación línea por línea:}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{lazy(() => import('catalogo/Saludo'))}: solicita, \textbf{en
+        tiempo de ejecución}, el módulo \texttt{Saludo} expuesto por la
+        aplicación \texttt{catalogo}. React no lo descarga hasta que realmente
+        hace falta renderizarlo.
+  \item \texttt{Suspense}: mientras el navegador descarga el componente remoto
+        (que vive en otro servidor, en otro puerto), se muestra el mensaje de
+        \emph{Cargando módulo remoto\ldots}. Es obligatorio combinarlo con
+        \texttt{lazy()}.
+  \item El resto es JSX normal: el shell \textbf{no sabe ni necesita saber} cómo
+        está construido \texttt{catalogo} por dentro; solo sabe que ahí va un
+        componente de React.
+  \item \texttt{<Saludo nombre="David" />} corresponde al reto adicional: el host
+        le pasa datos al componente remoto igual que a cualquier componente
+        local.
+\end{itemize}
+
+\begin{quote}
+\textbf{Nota sobre TypeScript.} Es normal que el editor marque un error del tipo
+\emph{“Cannot find module”}: TypeScript no conoce de antemano el tipo de un
+módulo que se resuelve en tiempo de ejecución. Mientras el proyecto compile y
+corra sin problemas en el navegador, ese aviso puede ignorarse. Module
+Federation 2.0 genera además tipos automáticos (\texttt{@mf-types}) para estos
+casos.
+\end{quote}
+
+% ========================= 9. RESULTADO =========================
+\section{Parte 7 · Ejecución y resultado}
+
+Con las dos terminales activas simultáneamente
+(\texttt{catalogo} en el puerto 3001 y \texttt{shell} en el puerto 3000) se
+abrió en el navegador la URL del shell, \texttt{http://localhost:3000}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/02-shell-remoto.png}
+\caption{Resultado final. El título \emph{“Shell — aplicación anfitriona”}
+pertenece al proyecto \texttt{shell}, mientras que la tarjeta con borde
+verde-azulado \emph{“¡Hola, David!”} es el componente \texttt{Saludo} que vive
+en el proyecto \texttt{catalogo} y fue cargado en vivo desde otro servidor
+(puerto 3001).}
+\label{fig:shell}
+\end{figure}
+
+\noindent Este es el resultado central del taller: \textbf{dos aplicaciones
+compiladas por separado, servidas por servidores distintos, combinadas en una
+sola experiencia de usuario en tiempo de ejecución}, sin publicar ningún paquete
+NPM y sin que el shell contenga una sola línea del código de \texttt{Saludo}.
+
+% ========================= 10. EXPERIMENTO ======================
+\section{Parte 8 · El experimento clave: despliegue independiente}
+
+Lo construido hasta aquí funciona, pero el verdadero valor de Module Federation
+no se aprecia hasta ver este experimento.
+
+\subsection{Paso 10 · Modificar el componente en catalogo}
+
+Con ambos servidores todavía corriendo, se modificó únicamente el texto del
+\texttt{<h2>} en el archivo \texttt{Saludo.tsx} del proyecto \texttt{catalogo}:
+
+\begin{lstlisting}[language=TypeScriptJSX,caption={Cambio aplicado únicamente en el remote}]
+<h2>¡Esta línea cambió sin tocar el shell, {nombre}!</h2>
+\end{lstlisting}
+
+\subsection{Paso 11 · Observar el resultado}
+
+Se volvió al navegador donde estaba abierto el shell y simplemente se actualizó
+la página (F5). \textbf{No se tocó una sola línea del proyecto \texttt{shell},
+no se reinició su servidor y no se recompiló}: el nuevo texto apareció de
+inmediato.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/04-despliegue-independiente.png}
+\caption{El shell muestra el texto actualizado \emph{“¡Esta línea cambió sin
+tocar el shell, David!”} tras un simple refresco del navegador. El cambio se
+hizo exclusivamente en el proyecto \texttt{catalogo}.}
+\label{fig:experimento}
+\end{figure}
+
+\begin{quote}
+\textbf{Esto es exactamente lo que ocurre en producción.} En un sistema real,
+\texttt{catalogo} y \texttt{shell} los despliega y versiona cada equipo por
+separado, en \emph{pipelines} de CI/CD independientes. El equipo de
+\texttt{catalogo} puede publicar una nueva versión un martes a las 3pm sin
+coordinar una ventana de \emph{release} con el equipo del shell, y sin que nadie
+tenga que recompilar la aplicación principal.
+\end{quote}
+
+\subsection{Paso 12 · Qué ocurre si el remote no está disponible}
+
+Como parte opcional del taller, se detuvo el servidor de \texttt{catalogo}
+(\texttt{Ctrl+C}) y se refrescó el shell.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/05-remote-caido.png}
+\caption{Con el remote caído, el shell queda en pantalla en blanco: el
+componente remoto no puede descargarse y la carga del árbol de React se
+interrumpe.}
+\label{fig:caido}
+\end{figure}
+
+\noindent La consola del navegador (F12) mostró el error exacto emitido por el
+runtime de Module Federation:
+
+\begin{lstlisting}[style=consola,caption={Error registrado en la consola del navegador}]
+Error: [ Federation Runtime ]: Failed to get manifest. #RUNTIME-003
+args: {"manifestUrl":"http://localhost:3001/mf-manifest.json",
+       "moduleName":"catalogo","hostName":"shell"}
+Original Error Message:
+ TypeError: Failed to fetch
+    at getManifest (http://localhost:3000/static/js/index.js:2002:36)
+    at async asyncLoadProcess (http://localhost:3000/static/js/index.js:2047:34)
+\end{lstlisting}
+
+\noindent Esto revela una verdad importante de la arquitectura: \textbf{el shell
+ahora depende de la disponibilidad de \texttt{catalogo} en tiempo real}. Un
+remote fuera de línea es un incidente del host también. Al reiniciar
+\texttt{npm run dev} en la terminal de \texttt{catalogo}, la aplicación volvió a
+funcionar normalmente sin ninguna acción sobre el shell.
+
+% ========================= 11. RETO =============================
+\section{Reto adicional resuelto: pasar una \emph{prop} desde el shell}
+\label{sec:reto}
+
+De los retos propuestos al final del taller se implementó el siguiente:
+
+\begin{quote}
+\emph{“Pasa una prop desde el shell hacia Saludo — por ejemplo, un nombre de
+usuario — y muéstrala dentro del componente remoto.”}
+\end{quote}
+
+\noindent La solución requirió cambios coordinados en ambos proyectos, pero
+\textbf{sin acoplarlos}: el remote define su contrato de \emph{props} y el host
+lo cumple.
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{En el remote} (\texttt{catalogo/src/Saludo.tsx}) se declaró la
+        interfaz \texttt{SaludoProps} con la propiedad opcional
+        \texttt{nombre}, con \texttt{'Mundo'} como valor por defecto para que el
+        componente siga funcionando de forma autónoma.
+  \item \textbf{En el host} (\texttt{shell/src/App.tsx}) se pasó el valor igual
+        que a cualquier componente local:
+        \texttt{<Saludo nombre="David" />}.
+\end{enumerate}
+
+\noindent El resultado se observa en la Figura \ref{fig:shell}: el componente
+remoto renderiza \emph{“¡Hola, David!”}, demostrando que la comunicación
+host $\rightarrow$ remote funciona con el modelo de \emph{props} estándar de
+React, a pesar de que los dos componentes fueron compilados por separado.
+
+% ========================= 12. SEGURIDAD ========================
+\section{Buenas prácticas y seguridad para producción}
+\label{sec:seguridad}
+
+Todo lo construido en este taller corre en máquinas locales, con HTTP y
+\texttt{localhost} — perfecto para aprender, pero inapropiado tal cual para
+producción. Antes de llevar esta arquitectura a un ambiente real deben
+considerarse los siguientes puntos.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}X}
+\toprule
+\textbf{Práctica} & \textbf{Por qué importa} \\
+\midrule
+Usar siempre HTTPS &
+Cargar un \texttt{remoteEntry.js} o \texttt{mf-manifest.json} por HTTP simple en
+producción expone la aplicación a que alguien intercepte la conexión y sirva
+JavaScript malicioso en lugar del componente real. Es, literalmente, ejecutar
+código de un origen que no se controla. \\
+\addlinespace
+Nunca apuntar a \texttt{localhost} en producción &
+Las URLs de remotes en \texttt{shell/module-federation.config.ts} deben apuntar
+a dominios reales y estables del ambiente correspondiente (dev, staging, prod),
+nunca a \texttt{localhost} ni a IPs internas de una máquina de desarrollo. \\
+\addlinespace
+Versionar, no usar \texttt{latest} &
+Apuntar a una ruta mutable (como \texttt{latest}) significa que un despliegue
+del equipo remoto puede cambiar el comportamiento de la aplicación sin previo
+aviso. Es preferible usar URLs versionadas o un manifiesto publicado por
+\emph{release}. \\
+\addlinespace
+Variables de entorno para cada URL de remote &
+Las URLs de remotes cambian entre desarrollo, staging y producción. Deben
+inyectarse por variable de entorno en el \emph{pipeline} de build/despliegue,
+nunca quedar escritas a mano (\emph{hardcodeadas}) en el repositorio. \\
+\addlinespace
+Content-Security-Policy (CSP) &
+Configurar la cabecera CSP \texttt{script-src} de la aplicación para permitir
+explícitamente solo los orígenes de los remotes conocidos y confiables. Esto
+reduce el impacto si alguna vez un remote es comprometido. \\
+\addlinespace
+\texttt{requiredVersion} y \texttt{strictVersion} en \texttt{shared} &
+Fijar rangos de versión explícitos para dependencias compartidas (React, el
+\emph{design system}) evita ejecutar en producción una combinación de versiones
+que nunca se probó junta. \\
+\addlinespace
+Monitoreo y manejo de fallos &
+Como se comprobó en el Paso 12, si un remote no responde la aplicación puede
+romperse. En producción, un remote fuera de línea es un incidente del host
+también: hay que agregar manejo de errores (\emph{fallback} visible) y alertas
+de monitoreo sobre fallos de carga de remotes. \\
+\addlinespace
+Tratar cada remote como una dependencia de confianza &
+Federar módulos con un origen es, en términos de seguridad, equivalente a
+agregar una dependencia externa al proyecto: solo debe hacerse con equipos u
+organizaciones en los que se confía tanto como en el propio código. \\
+\bottomrule
+\end{tabularx}
+\caption{Consideraciones de seguridad y buenas prácticas para llevar Module
+Federation a producción}
+\end{table}
+
+% ========================= 13. PROBLEMAS ========================
+\section{Problemas encontrados y soluciones aplicadas}
+
+Durante el desarrollo del taller se presentaron las siguientes situaciones:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.5cm}X}
+\toprule
+\textbf{Síntoma} & \textbf{Causa y solución aplicada} \\
+\midrule
+Conflicto de puertos entre las dos aplicaciones &
+Ambos proyectos intentaban usar el puerto 3000 por defecto. Se fijó
+explícitamente \texttt{server.port: 3001} en \texttt{catalogo/rsbuild.config.ts}
+y se actualizó la URL del remote en la configuración del shell para que
+coincidiera. \\
+\addlinespace
+Error de TypeScript \emph{“Cannot find module 'catalogo/Saludo'”} &
+Esperado: TypeScript no puede resolver estáticamente un módulo que se carga en
+tiempo de ejecución. No impide que la aplicación compile ni funcione en el
+navegador. Module Federation genera los tipos en la carpeta
+\texttt{@mf-types/}. \\
+\addlinespace
+Advertencia de CORS en la terminal de catalogo &
+El plugin informa que, al no configurarse \texttt{server.cors}, aplica por
+defecto \texttt{Access-Control-Allow-Headers: "*"}. Es aceptable en desarrollo;
+en producción debe especificarse una lista blanca de orígenes confiables. \\
+\addlinespace
+\texttt{Failed to get manifest \#RUNTIME-003} &
+Ocurrió al detener el servidor de \texttt{catalogo} durante el Paso 12. Se
+resolvió reiniciando \texttt{npm run dev} en la terminal del remote; el shell no
+necesitó ninguna acción. \\
+\bottomrule
+\end{tabularx}
+\caption{Problemas comunes detectados durante el taller}
+\end{table}
+
+% ========================= 14. CONCLUSIONES =====================
+\section{Conclusiones}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item Se construyó, de punta a punta, un sistema mínimo de microfrontends con
+        Module Federation 2.0: dos aplicaciones independientes, cada una con su
+        propio servidor, su propio ciclo de compilación y su propio ciclo de
+        despliegue, combinadas en tiempo de ejecución en una sola experiencia
+        para el usuario final.
+
+  \item La integración se logra \textbf{sin publicar paquetes NPM}. El único
+        contrato entre las aplicaciones es un manifiesto
+        (\texttt{mf-manifest.json}) servido por HTTP, lo que elimina por
+        completo el ciclo de publicar-versionar-instalar-recompilar que exige
+        una librería compartida tradicional.
+
+  \item El experimento de la Parte 8 demostró el beneficio central de la
+        arquitectura: un cambio en el remote se refleja en el host con un simple
+        refresco del navegador, sin recompilar ni reiniciar la aplicación
+        anfitriona. Esto es lo que habilita que equipos distintos desplieguen en
+        \emph{pipelines} independientes.
+
+  \item La declaración de \texttt{shared} con \texttt{singleton: true} para
+        \texttt{react} y \texttt{react-dom} no es un detalle opcional: evita
+        tener dos copias de React en la misma página, un error que se manifiesta
+        como bugs sutiles y difíciles de diagnosticar.
+
+  \item La contraparte del beneficio es una nueva dependencia operativa: el host
+        depende de la disponibilidad del remote en tiempo real, como se
+        comprobó en el Paso 12. En producción esto obliga a implementar manejo
+        de errores con \emph{fallback} visible y monitoreo sobre la carga de
+        remotes.
+
+  \item Federar un módulo remoto equivale, en términos de seguridad, a ejecutar
+        código de un origen externo. Por eso HTTPS, CSP, URLs versionadas
+        inyectadas por variables de entorno y la confianza en el equipo
+        propietario del remote son requisitos previos, no mejoras opcionales,
+        antes de llevar esta arquitectura a producción.
+
+  \item El paso de \emph{props} entre host y remote funciona con el modelo
+        estándar de React, lo que confirma que, desde el punto de vista del
+        código de aplicación, un componente federado se consume igual que uno
+        local.
+\end{enumerate}
+
+% ========================= REFERENCIAS ==========================
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Documentación oficial de Module Federation:
+        \url{https://module-federation.io}
+  \item Repositorio del proyecto Module Federation:
+        \url{https://github.com/module-federation/core}
+  \item Documentación de Rsbuild: \url{https://rsbuild.dev}
+  \item Merchán Millán, C. \emph{Module Federation 2.0 en la práctica ·
+        Taller práctico}. Maestría en Software, Desarrollo de Aplicaciones
+        Empresariales.
+  \item Repositorio del presente taller:
+        \url{https://github.com/AdrianEspinoza92/Taller4-ModuleFederation}
+\end{itemize}
+
+\end{document}
